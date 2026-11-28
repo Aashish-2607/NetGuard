@@ -48,6 +48,9 @@ public class GraphAnalyzer {
     // Build weighted graph using latency
     public void buildWeightedGraph(CustomQueue<NetworkRecord> records) {
 
+        // Reset the graph whenever a new dataset is loaded.
+        weightedGraph = new CustomHashMap<>();
+
         while (!records.isEmpty()) {
 
             NetworkRecord record = records.dequeue();
@@ -57,28 +60,34 @@ public class GraphAnalyzer {
 
             double latency = record.getLatency();
 
-            if (!weightedGraph.containsKey(source)) {
-                weightedGraph.put(
-                    source,
-                    new CustomHashMap<String, Double>()
-                );
-            }
+            // Treat every observed connection as a bidirectional link.
+            // This allows Dijkstra to discover indirect routes regardless
+            // of which endpoint appeared as source in the CSV record.
+            addWeightedEdge(source, destination, latency);
+            addWeightedEdge(destination, source, latency);
+        }
+    }
 
-            if (!weightedGraph.containsKey(destination)) {
-                weightedGraph.put(
-                    destination,
-                    new CustomHashMap<String, Double>()
-                );
-            }
+    // Add an edge and retain the lowest observed latency for that direction.
+    private void addWeightedEdge(
+            String source,
+            String destination,
+            double latency) {
 
-            CustomHashMap<String, Double> neighbours =
-                    weightedGraph.get(source);
+        if (!weightedGraph.containsKey(source)) {
+            weightedGraph.put(
+                source,
+                new CustomHashMap<String, Double>()
+            );
+        }
 
-            if (!neighbours.containsKey(destination) ||
-                latency < neighbours.get(destination)) {
+        CustomHashMap<String, Double> neighbours =
+                weightedGraph.get(source);
 
-                neighbours.put(destination, latency);
-            }
+        if (!neighbours.containsKey(destination) ||
+            latency < neighbours.get(destination)) {
+
+            neighbours.put(destination, latency);
         }
     }
 

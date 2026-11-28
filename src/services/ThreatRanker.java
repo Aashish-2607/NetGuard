@@ -7,7 +7,11 @@ import java.util.ArrayList;
 
 public class ThreatRanker {
 
-    public void rankThreats(ArrayList<ThreatAlert> alerts) {
+    // Returns alerts in descending order of threat score
+    public ArrayList<ThreatAlert> getRankedThreats(
+            ArrayList<ThreatAlert> alerts) {
+
+        ArrayList<ThreatAlert> rankedAlerts = new ArrayList<>();
 
         // false = Max Heap
         CustomHeap<ThreatAlert> heap = new CustomHeap<>(false);
@@ -16,14 +20,23 @@ public class ThreatRanker {
             heap.insert(alert);
         }
 
+        while (!heap.isEmpty()) {
+            rankedAlerts.add(heap.remove());
+        }
+
+        return rankedAlerts;
+    }
+
+    // Existing console method retained
+    public void rankThreats(ArrayList<ThreatAlert> alerts) {
+
+        ArrayList<ThreatAlert> ranked = getRankedThreats(alerts);
+
         System.out.println("\n===== THREAT RANKING =====");
 
         int rank = 1;
 
-        while (!heap.isEmpty()) {
-
-            ThreatAlert alert = heap.remove();
-
+        for (ThreatAlert alert : ranked) {
             System.out.println("\nRank: " + rank++);
             System.out.println("IP: " + alert.getIpAddress());
             System.out.println("Score: " + alert.getThreatScore());
