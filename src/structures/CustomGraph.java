@@ -39,7 +39,6 @@ public class CustomGraph {
         return adjacencyList.get(vertex);
     }
 
-    
     // Breadth First Search
     public void BFS(String start) {
 
@@ -56,11 +55,18 @@ public class CustomGraph {
 
         System.out.print("BFS: ");
 
+        boolean first = true;
+
         while (!queue.isEmpty()) {
 
             String current = queue.dequeue();
 
-            System.out.print(current + " ");
+            if (!first) {
+                System.out.print(" -> ");
+            }
+
+            System.out.print(current);
+            first = false;
 
             ArrayList<String> neighbours =
                     getNeighbours(current).getElements();
@@ -78,7 +84,6 @@ public class CustomGraph {
         System.out.println();
     }
 
-
     // Depth First Search
     public void DFS(String start) {
 
@@ -95,11 +100,18 @@ public class CustomGraph {
 
         System.out.print("DFS: ");
 
+        boolean first = true;
+
         while (!stack.isEmpty()) {
 
             String current = stack.pop();
 
-            System.out.print(current + " ");
+            if (!first) {
+                System.out.print(" -> ");
+            }
+
+            System.out.print(current);
+            first = false;
 
             ArrayList<String> neighbours =
                     getNeighbours(current).getElements();
@@ -116,5 +128,4 @@ public class CustomGraph {
 
         System.out.println();
     }
-
 }
